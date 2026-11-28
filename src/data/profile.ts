@@ -41,7 +41,7 @@ export const profile: Profile = {
   hero: 'From bytes to browsers: Rust desktop tools, full-stack apps and practical AI.',
   context: 'Software engineer at Envision Engineering. SDSU computer science, 2026. San Diego.',
   // Zander: add your contact address here.
-  email: 'zanderbr@protonmail.com',
+  email: 'xzanderbr@gmail.com',
   socials: [
     { label: 'GitHub', href: 'https://github.com/xZanderBR' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/xzanderbr' },
