@@ -28,3 +28,8 @@ test('slash is ignored while typing', () => {
   expect(isSlashShortcut({ key: '/' }, editable)).toBe(false);
   expect(isSlashShortcut({ key: 'k' }, document.body)).toBe(false);
 });
+
+test('slash with a modifier key is left to the browser', () => {
+  for (const mod of ['metaKey', 'ctrlKey', 'altKey'])
+    expect(isSlashShortcut({ key: '/', [mod]: true }, document.body)).toBe(false);
+});

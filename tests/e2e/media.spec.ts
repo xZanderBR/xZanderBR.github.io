@@ -142,3 +142,11 @@ test('opening a project from the home page sets up its media, with no errors', a
   await expect(page.locator('[data-hero] iframe')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('videos show the panel colour while they load', async ({ page }) => {
+  const panel = 'rgb(17, 22, 29)';
+  await page.goto('/work/aztec-list/');
+  await expect(page.locator('[data-hero] video')).toHaveCSS('background-color', panel);
+  await page.goto('/work/pourtocol/');
+  await expect(page.locator('[data-embed]')).toHaveCSS('background-color', panel);
+});

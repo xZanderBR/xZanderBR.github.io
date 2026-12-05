@@ -42,3 +42,17 @@ test('old URLs land on the 404 page with a way home', async ({ page }) => {
   await page.getByRole('link', { name: 'cd ~' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('Rivals Toolkit gives the same download count on its card and in its results', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const proof = await page
+    .getByTestId('project-card')
+    .filter({ hasText: 'Rivals Toolkit' })
+    .locator('[data-proof]')
+    .textContent();
+  const count = proof!.match(/[\d,]+\+?/)![0];
+  await page.goto('/work/rivals-toolkit/');
+  await expect(page.locator('h2#results ~ ul').first()).toContainText(`${count} downloads`);
+});

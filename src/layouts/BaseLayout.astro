@@ -85,7 +85,7 @@ const paletteData = JSON.stringify({
       <slot />
     </main>
     <Footer />
-    <div id="palette-root" transition:persist></div>
+    <div id="palette-root" transition:persist="palette"></div>
     <script type="application/json" id="palette-data" set:html={paletteData} />
   </body>
 </html>

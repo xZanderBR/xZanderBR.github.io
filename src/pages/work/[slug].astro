@@ -57,7 +57,7 @@ const pushedAt = (sourceRepo && (await cachedRepoPushedAt(sourceRepo))) || undef
       </aside>
       <div data-main class="mt-10 min-w-0 lg:mt-0">
         <div class="case-prose">
-          <Content />
+          <Content downloads={downloads} />
         </div>
       </div>
     </div>
