@@ -54,3 +54,10 @@ test.each(['24,766 downloads', '101 of 107', 'Sep 2025 to May 2026', '2,500+ cus
     expect(findCopyViolations('x.html', text, [])).toEqual([]);
   },
 );
+
+test('flags en dashes too', () => {
+  const EN = String.fromCharCode(0x2013);
+  expect(findCopyViolations('a.ts', `Jul 2026 ${EN} now`, [])).toEqual([
+    { path: 'a.ts', line: 1, match: EN },
+  ]);
+});

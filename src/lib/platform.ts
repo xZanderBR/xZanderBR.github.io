@@ -10,12 +10,12 @@ export function isPaletteShortcut(e: ShortcutKey, mac: boolean): boolean {
   return mac ? e.metaKey : e.ctrlKey;
 }
 
-// "/" opens the palette unless the visitor is typing somewhere.
+// "/" opens the palette unless the visitor is typing somewhere or holding a modifier.
 export function isSlashShortcut(
-  e: Pick<KeyboardEvent, 'key'>,
+  e: Pick<KeyboardEvent, 'key'> & Partial<Pick<KeyboardEvent, 'metaKey' | 'ctrlKey' | 'altKey'>>,
   target: EventTarget | null,
 ): boolean {
-  if (e.key !== '/') return false;
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return false;
   if (!(target instanceof Element)) return true;
   return !target.closest(
     'input, textarea, select, [contenteditable]:not([contenteditable="false"])',

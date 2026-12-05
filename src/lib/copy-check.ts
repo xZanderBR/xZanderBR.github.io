@@ -1,8 +1,8 @@
 export type Rule = { pathIncludes?: string; pattern: RegExp };
 export type Violation = { path: string; line: number; match: string };
 
-// Built from its code point so this file never contains the character itself.
-const EM_DASH: Rule = { pattern: new RegExp(String.fromCharCode(0x2014)) };
+// Built from their code points so this file never contains the characters themselves.
+const DASHES: Rule = { pattern: new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`) };
 
 // Any US phone number: optional +1, then dots, spaces, dashes, parentheses or nothing.
 export const PHONE = /(?:\+?1[-. ]?)?\(?\b\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b/;
@@ -22,7 +22,7 @@ export function parseTermsFile(text: string): Rule[] {
 }
 
 export function findCopyViolations(path: string, text: string, rules: Rule[]): Violation[] {
-  const active = [EM_DASH, PHONE_RULE, ...rules].filter(
+  const active = [DASHES, PHONE_RULE, ...rules].filter(
     (r) => !r.pathIncludes || path.includes(r.pathIncludes),
   );
   const found: Violation[] = [];

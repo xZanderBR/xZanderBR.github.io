@@ -10,11 +10,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     <p class="text-muted-foreground">
       <span class="text-cyan">$</span> cd <span data-path>this-page</span>
     </p>
-    <h1 class="mt-2 text-ink">
+    <h1 class="mt-2 break-all text-ink">
       bash: cd: <span data-path>this-page</span>: No such file or directory
     </h1>
     <p class="mt-6 text-muted-foreground">
-      The old site's pages are gone. Everything is on the home page now.
+      There's nothing at this address. Every project is listed on the home page.
     </p>
     <p class="mt-6">
       <span class="text-cyan">$</span>{' '}
@@ -23,7 +23,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       </a>
     </p>
   </section>
-  <script is:inline>
+  <script is:inline data-astro-rerun>
     for (const el of document.querySelectorAll('[data-path]')) el.textContent = location.pathname;
   </script>
 </BaseLayout>

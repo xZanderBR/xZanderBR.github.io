@@ -52,13 +52,13 @@ export const profile: Profile = {
     {
       title: 'Founder & Software Engineer',
       org: 'Independent software business',
-      dates: 'Jul 2026 – now',
+      dates: 'Jul 2026 to present',
       summary: 'Builds and runs commercial Windows software with 2,500+ paying customers.',
     },
     {
       title: 'Software Engineer',
       org: 'Envision Engineering',
-      dates: 'Jun 2026 – now',
+      dates: 'Jun 2026 to present',
       summary: "Building Struc-AI with the firm's licensed engineers.",
     },
     {
