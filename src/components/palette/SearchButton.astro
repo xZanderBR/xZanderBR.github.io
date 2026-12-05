@@ -4,6 +4,7 @@
 <button
   type="button"
   data-palette-trigger
+  aria-haspopup="dialog"
   aria-keyshortcuts="Control+K Meta+K /"
   class="inline-flex h-8 items-center gap-2 rounded-md border border-rule bg-panel px-2.5 text-[12px] text-muted-foreground hover:border-cyan hover:text-ink"
 >
@@ -21,7 +22,7 @@
 <script>
   // The button and shortcuts work as soon as this script runs; React and the palette itself
   // are fetched the first time someone opens it (or points at the button).
-  import { isMacLike, isPaletteShortcut, isSlashShortcut } from '@/lib/platform';
+  import { isPaletteShortcut, isSlashShortcut } from '@/lib/platform';
   import type { PaletteData } from './types';
 
   type Api = { open(): void; close(): void; toggle(): void };
@@ -50,11 +51,10 @@
   const isTrigger = (target: EventTarget | null) =>
     target instanceof Element && !!target.closest('[data-palette-trigger]');
 
-  const mac = isMacLike(navigator.userAgent);
   document.addEventListener('keydown', (e) => {
     // Held keys repeat; and while the screenshot viewer (a modal dialog) is open, the keys are its.
     if (e.repeat || document.querySelector('dialog[open]')) return;
-    if (isPaletteShortcut(e, mac)) {
+    if (isPaletteShortcut(e)) {
       e.preventDefault();
       run((a) => a.toggle());
     } else if (isSlashShortcut(e, e.target)) {

@@ -52,7 +52,6 @@ export default function CommandPalette({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         container={container}
-        showCloseButton={false}
         className="top-1/4 translate-y-0 overflow-hidden p-0"
         onCloseAutoFocus={(e) => {
           // The trigger lives outside React; send focus back to it.
@@ -64,7 +63,7 @@ export default function CommandPalette({
         <DialogDescription className="sr-only">
           Jump to a project, copy my email, or open my resume.
         </DialogDescription>
-        <Command>
+        <Command label="Search the site">
           <CommandInput placeholder="Search projects and links" />
           <CommandList>
             <CommandEmpty>Nothing matches that.</CommandEmpty>

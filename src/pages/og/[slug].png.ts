@@ -3,8 +3,7 @@ import { profile } from '@/data/profile';
 import { getSortedProjects } from '@/lib/projects';
 import { renderOgPng, type OgInput } from '@/lib/og';
 import { ogProps } from '@/lib/og-props';
-import { cachedReleaseDownloads } from '@/lib/github';
-import { formatCountFloor } from '@/lib/format';
+import { liveDownloads } from '@/lib/github';
 
 export const getStaticPaths = (async () => {
   const projects = await getSortedProjects();
@@ -13,10 +12,7 @@ export const getStaticPaths = (async () => {
     ...(await Promise.all(
       projects.map(async ({ id, data }) => {
         // Same live number as the home page row; the frontmatter value is the fallback.
-        const downloads = data.liveDownloads
-          ? await cachedReleaseDownloads(data.liveDownloads.repo)
-          : null;
-        const live = downloads !== null ? formatCountFloor(downloads) : undefined;
+        const live = await liveDownloads(data);
         return {
           params: { slug: id },
           props: { ...ogProps(data, live), command: `cd ~/work/${id}` },

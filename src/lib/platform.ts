@@ -1,13 +1,10 @@
 type ShortcutKey = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>;
 
-export function isMacLike(userAgent: string): boolean {
-  return /Mac|iPhone|iPad/.test(userAgent);
-}
-
-// Cmd+K on Mac, Ctrl+K everywhere else.
-export function isPaletteShortcut(e: ShortcutKey, mac: boolean): boolean {
+// Cmd+K or Ctrl+K on any platform, as the button's aria-keyshortcuts says. The button shows
+// the one that fits the platform.
+export function isPaletteShortcut(e: ShortcutKey): boolean {
   if (e.altKey || e.key.toLowerCase() !== 'k') return false;
-  return mac ? e.metaKey : e.ctrlKey;
+  return e.metaKey || e.ctrlKey;
 }
 
 // "/" opens the palette unless the visitor is typing somewhere or holding a modifier.

@@ -22,15 +22,16 @@ const {
   alt,
   caption,
   priority = false,
-  // The main column of a case study: 880px at full width, the viewport less the sidebar below.
-  sizes = '(min-width: 1200px) 880px, (min-width: 1024px) calc(100vw - 20rem), calc(100vw - 3rem)',
+  // The main column of a case study: 800px once the page is at its widest (1120px), the
+  // viewport less the sidebar and margins from 1024px, and nearly full width below that.
+  sizes = '(min-width: 1120px) 800px, (min-width: 1024px) calc(100vw - 20rem), calc(100vw - 3rem)',
   class: className,
 } = Astro.props;
 // Built once, downloaded only when someone opens the viewer.
 const full = await getImage({ src, width: src.width, format: 'webp', quality: 'high' });
 ---
 
-<figure class:list={['not-prose', className ?? 'my-6']}>
+<figure class:list={[className ?? 'my-6']}>
   <a
     href={full.src}
     data-lightbox

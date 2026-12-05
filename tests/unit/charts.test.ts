@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { niceScale, shadeStep, sparklinePath } from '@/lib/charts';
+import { niceScale, shadeStep } from '@/lib/charts';
 
 describe('niceScale', () => {
   test('rounds the top up to a clean step', () => {
@@ -14,17 +14,6 @@ describe('niceScale', () => {
 
   test('handles all zeros', () => {
     expect(niceScale(0)).toEqual({ max: 1, step: 1 });
-  });
-});
-
-describe('sparklinePath', () => {
-  test('draws one point per value, inside the box', () => {
-    const d = sparklinePath([0, 5, 10], 80, 50, 4);
-    expect(d).toBe('M4 46L40 25L76 4');
-  });
-
-  test('draws a flat line through the middle when every value is the same', () => {
-    expect(sparklinePath([3, 3], 10, 10, 0)).toBe('M0 5L10 5');
   });
 });
 

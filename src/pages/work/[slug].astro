@@ -6,8 +6,8 @@ import Hero from '@/components/media/Hero.astro';
 import OnThisPage from '@/components/OnThisPage.astro';
 import Lightbox from '@/components/media/Lightbox.astro';
 import { getSortedProjects } from '@/lib/projects';
-import { cachedReleaseDownloads, cachedRepoPushedAt, repoFromUrl } from '@/lib/github';
-import { formatCountFloor } from '@/lib/format';
+import { cachedRepoPushedAt, liveDownloads, repoFromUrl } from '@/lib/github';
+import { projectJsonLd } from '@/lib/structured-data';
 
 export async function getStaticPaths() {
   const projects = await getSortedProjects();
@@ -18,18 +18,20 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { data } = entry;
 
-const liveDownloads = data.liveDownloads
-  ? await cachedReleaseDownloads(data.liveDownloads.repo)
-  : null;
-const downloads = liveDownloads !== null ? formatCountFloor(liveDownloads) : undefined;
+const downloads = await liveDownloads(data);
+const jsonLd = JSON.stringify(
+  projectJsonLd(data, new URL(`/work/${entry.id}/`, Astro.site).href, Astro.site!.href),
+).replace(/</g, '\\u003c');
 const sourceRepo = repoFromUrl(data.links.find((l) => l.label === 'Source')?.href ?? '');
 const pushedAt = (sourceRepo && (await cachedRepoPushedAt(sourceRepo))) || undefined;
 ---
 
 <BaseLayout
   title={`${data.title} | Zander Barajas`}
-  description={data.summary}
+  description={data.description}
   ogImage={`/og/${entry.id}.png`}
+  ogImageAlt={`${data.title}: ${data.summary}`}
+  ogType="article"
 >
   <article class="pt-12 sm:pt-16">
     <p data-breadcrumb class="text-[13px] text-muted-foreground">
@@ -46,7 +48,7 @@ const pushedAt = (sourceRepo && (await cachedRepoPushedAt(sourceRepo))) || undef
       {data.title}
     </h1>
     <p class="mt-3 max-w-[60ch] text-[14px] text-muted-foreground lg:text-[15px]">{data.summary}</p>
-    {data.hero && <Hero id={entry.id} hero={data.hero} />}
+    {data.hero && <Hero hero={data.hero} />}
     <div class="mt-10 lg:mt-14 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-12">
       <aside
         data-sidebar
@@ -63,4 +65,5 @@ const pushedAt = (sourceRepo && (await cachedRepoPushedAt(sourceRepo))) || undef
     </div>
   </article>
   <Lightbox />
+  <script type="application/ld+json" set:html={jsonLd} />
 </BaseLayout>

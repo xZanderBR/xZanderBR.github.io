@@ -1,6 +1,7 @@
 ---
 title: Pourtocol
 summary: Networked drink dispenser on ESP32
+description: 'A drink dispenser several people can order from at once by phone: a React web app, a Flask coordinator and ESP32 firmware driving the pump.'
 proof:
   value: '~80%'
   label: fewer device round-trips
@@ -21,7 +22,7 @@ hero:
   kind: youtube
   id: go4TOXk46Cg
   poster: ../../assets/projects/pourtocol/poster.webp
-  title: Pourtocol demo video
+  title: 'Pourtocol demo: the web app and the dispenser'
 ---
 
 import Pourtocol from '@/components/diagrams/Pourtocol.astro';
@@ -32,7 +33,7 @@ import leaderboard from '@/assets/projects/pourtocol/leaderboard.webp';
 
 ## The problem
 
-A drink dispenser that several people can order from at once, from their phones. The hardware is an ESP32 driving a pump, a distance sensor and an NFC reader, and it can only answer so many requests before it falls behind.
+The goal was a drink dispenser several people could order from at once, from their phones. The hardware is an ESP32 driving a pump, a distance sensor and an NFC reader, and it can only answer so many requests before it falls behind.
 
 ## What I built
 
@@ -44,13 +45,13 @@ A drink dispenser that several people can order from at once, from their phones.
   <Shot
     src={pour}
     alt="The pour screen: device status (online, glass detected, idle, NFC reader waiting) above shot, double and triple size buttons."
-    sizes="(min-width: 1200px) 432px, (min-width: 1024px) calc(50vw - 10rem), 50vw"
+    sizes="(min-width: 1120px) 392px, (min-width: 1024px) calc(50vw - 10rem), 50vw"
     class="m-0"
   />
   <Shot
     src={leaderboard}
     alt="The leaderboard tab, ranking four people by how much they have poured."
-    sizes="(min-width: 1200px) 432px, (min-width: 1024px) calc(50vw - 10rem), 50vw"
+    sizes="(min-width: 1120px) 392px, (min-width: 1024px) calc(50vw - 10rem), 50vw"
     class="m-0"
   />
 </ShotRow>

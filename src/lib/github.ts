@@ -1,5 +1,6 @@
 // Build-time GitHub data. Every function returns null instead of throwing, so a
 // GitHub outage or rate limit never fails the build; pages fall back to static values.
+import { formatCountFloor } from './format';
 
 const API = 'https://api.github.com';
 const TIMEOUT_MS = 5000;
@@ -90,6 +91,16 @@ export const cachedReleaseDownloads = (repo: string) =>
   once(`downloads:${repo}`, () => getReleaseDownloads(repo));
 export const cachedRepoPushedAt = (repo: string) =>
   once(`pushed:${repo}`, () => getRepoPushedAt(repo));
+
+// A project's live download count as shown on the site ("27,000+"), or undefined when it has
+// none or GitHub can't be reached; callers then show the frontmatter value.
+export async function liveDownloads(project: {
+  liveDownloads?: { repo: string };
+}): Promise<string | undefined> {
+  if (!project.liveDownloads) return undefined;
+  const count = await cachedReleaseDownloads(project.liveDownloads.repo);
+  return count === null ? undefined : formatCountFloor(count);
+}
 
 // "https://github.com/owner/name" -> "owner/name"
 export function repoFromUrl(href: string): string | null {

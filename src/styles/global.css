@@ -2,8 +2,6 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 /*
  * Site palette: one dark terminal theme. Diagrams, charts and plain CSS read these directly.
  * --wash is the raised panel colour (cards, the neofetch box, the sidebar).
@@ -22,8 +20,8 @@
 }
 
 /*
- * Tailwind colors. Site utilities: paper, ink, rule, link (the accent blue)
- * and muted-foreground (muted text). The shadcn names (muted, accent, popover,
+ * Tailwind colors. Site utilities: paper, ink, rule, panel, cyan (the accent), cyan-ink (text on
+ * cyan), hash (amber) and muted-foreground (muted text). The shadcn names (muted, accent, popover,
  * input, ring, border) map onto the same palette so its components match.
  */
 @theme inline {
@@ -34,7 +32,6 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-rule: var(--rule);
-  --color-link: var(--accent);
   --color-panel: var(--wash);
   --color-cyan: var(--accent);
   --color-cyan-ink: var(--accent-ink);
@@ -230,6 +227,10 @@ html:not([data-platform='mac']) [data-kbd='mac'] {
 .hero-frame :is(img, video, [data-embed], [data-chart]) {
   border: 0;
   border-radius: 0;
+}
+/* The frame clips its contents, so focus outlines inside it are drawn inside the element. */
+.hero-frame :focus-visible {
+  outline-offset: -4px;
 }
 
 /* The screenshot viewer (src/components/media/Lightbox.astro). No animation to turn off. */
