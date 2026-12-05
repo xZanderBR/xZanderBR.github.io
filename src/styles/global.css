@@ -250,12 +250,14 @@ a[data-lightbox] {
 .lightbox::backdrop {
   background: rgb(0 0 0 / 0.85);
 }
+/* The screenshot's own shape (--w by --h, set by the viewer), as large as the window allows
+   and never past its own pixels. It comes from those numbers rather than the file, so the
+   window is already its final size while the full-size file loads. */
 .lightbox [data-lightbox-img] {
   display: block;
-  width: auto;
+  width: min(var(--w) * 1px, min(96vw, 1600px) - 2px, (96dvh - 6.5rem) * var(--w) / var(--h));
   height: auto;
-  max-width: 100%;
-  max-height: calc(96dvh - 6.5rem);
+  aspect-ratio: var(--w) / var(--h);
   margin-inline: auto;
   object-fit: contain;
 }
