@@ -8,8 +8,7 @@ import Prompt from '@/components/Prompt.astro';
 import { splitHero } from '@/lib/terminal';
 import { contactLinks, profile } from '@/data/profile';
 import { getSortedProjects } from '@/lib/projects';
-import { cachedReleaseDownloads } from '@/lib/github';
-import { formatCountFloor } from '@/lib/format';
+import { liveDownloads } from '@/lib/github';
 import { homeJsonLd } from '@/lib/structured-data';
 
 const projects = await getSortedProjects();
@@ -24,15 +23,14 @@ const github = profile.socials.find((s) => s.label === 'GitHub')!;
 // Live numbers where a project has them; the frontmatter value is the fallback.
 const proofOverrides: Record<string, string> = {};
 for (const { id, data } of projects) {
-  if (!data.liveDownloads) continue;
-  const downloads = await cachedReleaseDownloads(data.liveDownloads.repo);
-  if (downloads !== null) proofOverrides[id] = formatCountFloor(downloads);
+  const live = await liveDownloads(data);
+  if (live) proofOverrides[id] = live;
 }
 ---
 
 <BaseLayout
-  title={profile.name}
-  description="Zander Barajas, software engineer in San Diego. Projects, experience and resume."
+  title={`${profile.name} | ${profile.jobTitle}`}
+  description="Zander Barajas, software engineer in San Diego. Rust desktop tools, full-stack apps and practical AI, with case studies, experience and a resume."
 >
   <section class="grid items-center gap-10 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pt-24">
     <div>
@@ -72,6 +70,7 @@ for (const { id, data } of projects) {
       <p class="mt-5 max-w-[52ch] text-[13px] text-muted-foreground">{profile.about}</p>
     </section>
     <div data-contact class="rounded-lg border border-rule bg-panel p-5 sm:p-6">
+      <h2 class="sr-only">Contact</h2>
       <p class="text-[12px] text-muted-foreground" aria-hidden="true">
         <span class="text-cyan">$</span> contact --all
       </p>

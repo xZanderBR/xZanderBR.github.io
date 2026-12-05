@@ -15,7 +15,11 @@ import { shortHash } from '@/lib/terminal';
           <span data-hash class="text-hash" aria-hidden="true">
             {shortHash(`${r.title} ${r.org}`)}
           </span>
-          {i === 0 && <span class="font-bold text-cyan">(HEAD {'->'} main)</span>}
+          {i === 0 && (
+            <span class="font-bold text-cyan" aria-hidden="true">
+              (HEAD {'->'} main)
+            </span>
+          )}
           <span class="font-bold text-ink">
             {r.title} · {r.org}
           </span>

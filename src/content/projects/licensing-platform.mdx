@@ -1,6 +1,7 @@
 ---
 title: Licensing Platform
 summary: Serverless licensing for commercial Windows software
+description: 'Serverless licensing for commercial Windows software on Cloudflare Workers: license keys, device binding and an encrypted channel for 2,500+ customers.'
 proof:
   value: '2,500+'
   label: paying customers
@@ -48,8 +49,8 @@ One deliberate choice: no certificate pinning. Cloudflare rotates its edge certi
 ## Results
 
 - 2,500+ paying customers.
-- Used in {formatCountFloor(countries.length, 10)} countries.
-- {formatCountFloor(total.requests, 100_000)} requests a month{total.errors === 0 ? ', with zero errors in the last 30 days' : ''}.
+- Requests from {formatCountFloor(countries.length, 10)} countries.
+- {formatCountFloor(total.requests, 100_000)} requests a month{total.errors === 0 ? ', with zero server errors in the last 30 days' : ''}.
 - A median of {Math.round(total.cpuMsP50)} ms of CPU time per request, including the key exchange and encryption.
 - Runs on Cloudflare's $5-a-month Workers plan.
 - Sales, key delivery and most support run on their own.

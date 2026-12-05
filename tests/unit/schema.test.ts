@@ -4,6 +4,8 @@ import { projectSchema } from '@/lib/schema';
 const valid = {
   title: 'Aztec List',
   summary: 'Student marketplace with semantic search',
+  description:
+    'A student marketplace for SDSU with semantic search, a shopping assistant that answers in plain language, and moderation tools for reported listings.',
   proof: { value: 'Live', label: 'demo, no signup' },
   role: 'Primary contributor',
   team: '5-person team',
@@ -24,6 +26,13 @@ describe('projectSchema', () => {
 
   test('rejects a summary over 60 characters', () => {
     expect(() => projectSchema.parse({ ...valid, summary: 'x'.repeat(61) })).toThrow();
+  });
+
+  test('needs a search description of 120 to 160 characters', () => {
+    const { description: _d, ...rest } = valid;
+    expect(() => projectSchema.parse(rest)).toThrow();
+    expect(() => projectSchema.parse({ ...valid, description: 'x'.repeat(119) })).toThrow();
+    expect(() => projectSchema.parse({ ...valid, description: 'x'.repeat(161) })).toThrow();
   });
 
   test('rejects a non-url link', () => {

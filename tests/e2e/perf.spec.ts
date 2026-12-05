@@ -22,9 +22,8 @@ for (const path of ['/', '/work/aztec-list/']) {
   });
 }
 
-// On Linux and Windows the system fallback font is much wider than Hanken Grotesk, so
-// text used to re-wrap when it arrived (0.057 on Linux). The preload and the
-// metric-matched fallback keep that near zero. The layout-shift API is Chromium-only.
+// On Linux and Windows the system fallback font is wider than JetBrains Mono, so text used
+// to re-wrap when the font arrived. The preload and display: optional keep that near zero. The layout-shift API is Chromium-only.
 async function measureShift(
   page: import('@playwright/test').Page,
   path: string,
@@ -108,4 +107,26 @@ test('the visual under the title loads first; screenshots further down wait', as
   for (const img of await page.locator('article .case-prose img').all()) {
     await expect(img).toHaveAttribute('loading', 'lazy');
   }
+});
+
+// Opening the palette fetches React and the palette code, once. React is most of it; this
+// catches the palette's own code growing (it was 311KB before unused shadcn parts went).
+const PALETTE_BUDGET_BYTES = 305_000;
+
+test(`opening the palette loads under ${PALETTE_BUDGET_BYTES / 1000}KB of JavaScript`, async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const sizes: Promise<number>[] = [];
+  page.on('response', (res: Response) => {
+    const script = res.request().resourceType() === 'script';
+    if (script && res.status() < 300) sizes.push(res.body().then((b) => b.length));
+  });
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const total = (await Promise.all(sizes)).reduce((a, b) => a + b, 0);
+  expect(total).toBeGreaterThan(0);
+  expect(total).toBeLessThan(PALETTE_BUDGET_BYTES);
 });

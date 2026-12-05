@@ -37,7 +37,7 @@ const summary = `World map of requests to the license server over 30 days, by co
   .join(', ')}.`;
 ---
 
-<figure data-chart class="not-prose my-6">
+<figure data-chart class="my-6">
   <svg role="img" aria-label={summary} viewBox={`0 0 ${W} ${H}`} class="block h-auto w-full">
     <g class="map">
       {shapes.features.map((f) => {
@@ -87,7 +87,7 @@ const summary = `World map of requests to the license server over 30 days, by co
 </figure>
 
 <style>
-  /* One sequential ramp: the accent mixed into the paper, so it works in both themes. */
+  /* One sequential ramp: the accent mixed into the paper. */
   .s0 {
     --shade: color-mix(in oklab, var(--accent) 38%, var(--paper));
   }

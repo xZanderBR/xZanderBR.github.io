@@ -111,7 +111,7 @@ test('the chart headers match the data', async ({ page }) => {
   const errors = licensing.days.reduce((a, d) => a + d.errors, 0);
   await page.goto('/work/licensing-platform/');
   const requests = page.locator('[data-hero] [data-chart]');
-  await expect(requests).toContainText(`${fmt(charted)} over ${licensing.days.length} days`);
+  await expect(requests).toContainText(`${fmt(charted)} over ${licensing.days.length} full days`);
   await expect(requests).toContainText(errors === 0 ? 'zero errors' : `${fmt(errors)} errors`);
 
   const caught = strucai.categories.reduce((a, c) => a + c.caught, 0);

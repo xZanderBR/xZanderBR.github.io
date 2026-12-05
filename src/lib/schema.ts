@@ -30,6 +30,8 @@ export function projectSchemaWith<I extends z.ZodType>(image: () => I) {
     title: z.string(),
     // The one-line description on the home page row.
     summary: z.string().max(60),
+    // The search-result and link-preview description: long enough to say what it is.
+    description: z.string().min(120).max(160),
     proof: z.object({ value: z.string(), label: z.string() }),
     // When set, the home row and case study show live release downloads for this repo.
     liveDownloads: z.object({ repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/) }).optional(),
