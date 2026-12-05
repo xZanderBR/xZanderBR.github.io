@@ -22,9 +22,12 @@ function nextLink(link: string | null): string | null {
   return link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
 }
 
+// In GitHub Actions the warning also shows on the run's summary page, so a deploy with
+// fallback numbers doesn't go unnoticed.
 function warn(what: string, err: unknown) {
   const reason = err instanceof Error ? err.message : String(err);
-  console.warn(`[github] ${what} unavailable, using the fallback: ${reason}`);
+  const message = `[github] ${what} unavailable, using the fallback: ${reason}`;
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message);
 }
 
 async function getJson(url: string, fetchImpl: Fetch, signal: AbortSignal) {

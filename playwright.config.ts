@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// Not 4321, astro dev's port: a running dev server would otherwise be tested instead of a build.
+const PORT = 4329;
+const LAYOUT = /\/layout\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -8,16 +10,22 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // A failure keeps a screenshot, and a retried one its trace, in test-results/.
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
   // Firefox runs in CI (Linux). Locally it is opt-in with PW_FIREFOX=1, because
   // Playwright's Firefox build fails to launch on the newest macOS.
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // layout.spec runs in chromium-scrollbars instead: it checks overflow with real scrollbars.
+    { name: 'chromium', testIgnore: LAYOUT, use: { ...devices['Desktop Chrome'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     // Real scrollbars (Playwright hides them by default) for the overflow checks.
     {
       name: 'chromium-scrollbars',
-      testMatch: /layout\.spec\.ts/,
+      testMatch: LAYOUT,
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },

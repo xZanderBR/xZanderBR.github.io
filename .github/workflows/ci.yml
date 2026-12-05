@@ -1,11 +1,18 @@
 name: CI
 
-# Every push and PR runs the checks. Pushes to main deploy to GitHub Pages,
-# but only after every check has passed.
+# Every pull request and every push to main runs the checks. Pushes to main deploy to
+# GitHub Pages, but only after every check has passed.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# One run at a time per pull request or branch: a new push cancels the run it replaces, so
+# an older commit can never finish last and deploy over a newer one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -69,11 +76,16 @@ jobs:
           tar -xzf "/tmp/$file" -C /tmp --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
           /tmp/lychee --offline --no-progress --root-dir "$PWD/dist" 'dist/**/*.html'
 
+      # Traces, screenshots and Lighthouse reports, to see why a run failed.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: test-reports
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          include-hidden-files: true
           retention-days: 7
 
       - name: Upload site for Pages

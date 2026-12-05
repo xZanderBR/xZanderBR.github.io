@@ -1,8 +1,8 @@
 import { test, expect, type Locator } from '@playwright/test';
+import { slugs } from './pages';
 import licensing from '../../src/data/licensing-stats.json' with { type: 'json' };
 import strucai from '../../src/data/strucai-catches.json' with { type: 'json' };
 
-const slugs = ['rivals-toolkit', 'struc-ai', 'licensing-platform', 'aztec-list', 'pourtocol'];
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 // What a screen reader gets from a visual: image alt text, named images (charts), named
@@ -67,6 +67,10 @@ test.describe('clips', () => {
 });
 
 test('the demo video loads nothing from YouTube until it is played', async ({ page }) => {
+  // The real player never loads in tests; a blank page stands in for it.
+  await page.route(/youtube-nocookie\.com/, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '' }),
+  );
   const youtube: string[] = [];
   page.on('request', (req) => {
     if (/youtube|ytimg|googlevideo/.test(req.url())) youtube.push(req.url());
@@ -123,6 +127,10 @@ test('the chart headers match the data', async ({ page }) => {
 });
 
 test('opening a project from the home page sets up its media, with no errors', async ({ page }) => {
+  // The real player never loads in tests; a blank page stands in for it.
+  await page.route(/youtube-nocookie\.com/, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '' }),
+  );
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

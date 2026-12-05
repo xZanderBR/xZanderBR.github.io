@@ -10,13 +10,20 @@ updates:
       - dependency-name: typescript
         update-types: [version-update:semver-major]
     groups:
+      # Its own pull request: the CI image tag in ci.yml has to be changed with it, by hand.
+      playwright:
+        patterns: ['@playwright/test']
       minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns: ['@playwright/test']
     commit-message:
       prefix: Update
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
     commit-message:
       prefix: Update
