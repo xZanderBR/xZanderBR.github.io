@@ -3,10 +3,10 @@ title: Pourtocol
 summary: Networked drink dispenser on ESP32
 description: 'A drink dispenser several people can order from at once by phone: a React web app, a Flask coordinator and ESP32 firmware driving the pump.'
 proof:
-  value: '~80%'
-  label: fewer device round-trips
+  value: '~6/s'
+  label: device requests, any number of phones
 role: Primary developer, web app and coordinator
-team: Team project
+team: 3-person team
 dates: Feb 2026 to May 2026
 stack: [React, TypeScript, Python, Flask, SQLite, ESP32, C++]
 tags: [ESP32, C++, Flask]
@@ -62,4 +62,4 @@ The goal was a drink dispenser several people could order from at once, from the
 
 ## Results
 
-- Cut round-trips to the ESP32 by about 80% under multi-client polling, with a single-flight status cache, persistent keep-alive sessions and cached mDNS lookups.
+- Status polling costs the ESP32 about 6 requests a second however many phones are open, instead of 2 per phone: a single-flight status cache shares one device request among every phone asking within 150 ms. Keep-alive sessions and cached mDNS lookups make each request cheaper.

@@ -64,3 +64,9 @@ test('Rivals Toolkit shows its live download count and last update', async ({ pa
   await expect(value('Downloads')).toHaveText(/^\d{1,3}(,\d{3})*\+$/);
   await expect(value('Updated')).toHaveText(/^[A-Z][a-z]{2} \d{4}$/);
 });
+
+test('Pourtocol gives its team size and how its polling scales', async ({ page }) => {
+  await page.goto('/work/pourtocol/');
+  await expect(page.locator('[data-sidebar] dl')).toContainText('3-person team');
+  await expect(page.locator('h2#results ~ ul').first()).toContainText('however many phones');
+});
