@@ -83,7 +83,7 @@ export const profile: Profile = {
     {
       title: 'Powerlifting meet calculator',
       dir: 'powerlifting-calculator',
-      summary: 'Cross-platform C++ app, multithreaded sort 750% faster',
+      summary: 'Cross-platform C++ meet scorer: DOTS, IPF GL and Wilks',
       stack: ['C++', 'Vulkan', 'ImGui'],
       href: 'https://github.com/xZanderBR/Powerlifting-Meet-Calculator',
     },

@@ -7,7 +7,7 @@ const rows = [
   ['Struc-AI', '101 of 107', '/work/struc-ai/'],
   ['Licensing Platform', '2,500+', '/work/licensing-platform/'],
   ['Aztec List', 'Live', '/work/aztec-list/'],
-  ['Pourtocol', '~80%', '/work/pourtocol/'],
+  ['Pourtocol', '~6/s device requests', '/work/pourtocol/'],
 ] as const;
 
 test('project cards appear in order with proof and links', async ({ page }) => {
@@ -26,6 +26,10 @@ test('hero, experience, side projects and about render', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(profile.hero);
   await expect(page.locator('#experience')).toContainText('Envision Engineering');
   await expect(page.locator('#side-projects li')).toHaveCount(3);
+  // Says what it does; no speed claim the code can't back up.
+  await expect(
+    page.getByTestId('side-project').filter({ hasText: 'powerlifting-calculator/' }),
+  ).not.toContainText(/faster|%/);
   await expect(page.locator('#about')).toContainText('powerlifting');
 });
 
