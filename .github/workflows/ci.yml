@@ -25,7 +25,7 @@ jobs:
     # libraries, so CI never waits on apt or a browser download. Its tag must match
     # @playwright/test (tests/unit/ci-config.test.ts checks this).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       # Recommended by Playwright: Docker's small default shared memory crashes browsers.
       options: --ipc=host
     env:
