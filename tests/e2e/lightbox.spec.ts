@@ -127,6 +127,32 @@ test.describe('the viewer', () => {
     await expect(dialog).toBeHidden();
   });
 
+  test('closing leaves the page where it was, with focus back on the screenshot', async ({
+    page,
+  }) => {
+    await page.goto('/work/aztec-list/');
+    const link = page.locator('[data-main] a[data-lightbox]').first();
+    const dialog = page.getByRole('dialog');
+    const top = await link.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    const closers = [
+      () => page.mouse.click(8, 8),
+      () => page.keyboard.press('Escape'),
+      () => dialog.getByRole('button', { name: /close/ }).click(),
+    ];
+    for (const close of closers) {
+      // The screenshot sits half off the bottom of the screen, where focusing it would scroll.
+      await page.evaluate((y) => scrollTo(0, y - 600), top);
+      const before = await page.evaluate(() => scrollY);
+      const box = (await link.boundingBox())!;
+      await page.mouse.click(box.x + 40, box.y + 40);
+      await expect(dialog).toBeVisible();
+      await close();
+      await expect(dialog).toBeHidden();
+      await expect(link).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(before);
+    }
+  });
+
   test('opens from the keyboard', async ({ page }) => {
     await page.goto('/work/rivals-toolkit/');
     await page.locator('[data-main] a[data-lightbox]').first().focus();

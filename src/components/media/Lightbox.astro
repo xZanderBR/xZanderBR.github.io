@@ -56,8 +56,9 @@
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
-    // Safari doesn't focus a link when it's clicked, so hand focus back explicitly.
-    dialog.addEventListener('close', () => opener?.focus());
+    // Safari doesn't focus a link when it's clicked, so hand focus back explicitly, without
+    // scrolling: Safari would otherwise scroll a half-visible screenshot fully into view.
+    dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
   }
 
   // One listener for the whole visit: the page changes under it, the document doesn't.
