@@ -1,8 +1,8 @@
 import { test, expect, type Locator } from '@playwright/test';
+import { slugs } from './pages';
 import licensing from '../../src/data/licensing-stats.json' with { type: 'json' };
 import strucai from '../../src/data/strucai-catches.json' with { type: 'json' };
 
-const slugs = ['rivals-toolkit', 'struc-ai', 'licensing-platform', 'aztec-list', 'pourtocol'];
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 // What a screen reader gets from a visual: image alt text, named images (charts), named
@@ -67,6 +67,10 @@ test.describe('clips', () => {
 });
 
 test('the demo video loads nothing from YouTube until it is played', async ({ page }) => {
+  // The real player never loads in tests; a blank page stands in for it.
+  await page.route(/youtube-nocookie\.com/, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '' }),
+  );
   const youtube: string[] = [];
   page.on('request', (req) => {
     if (/youtube|ytimg|googlevideo/.test(req.url())) youtube.push(req.url());
@@ -111,7 +115,7 @@ test('the chart headers match the data', async ({ page }) => {
   const errors = licensing.days.reduce((a, d) => a + d.errors, 0);
   await page.goto('/work/licensing-platform/');
   const requests = page.locator('[data-hero] [data-chart]');
-  await expect(requests).toContainText(`${fmt(charted)} over ${licensing.days.length} days`);
+  await expect(requests).toContainText(`${fmt(charted)} over ${licensing.days.length} full days`);
   await expect(requests).toContainText(errors === 0 ? 'zero errors' : `${fmt(errors)} errors`);
 
   const caught = strucai.categories.reduce((a, c) => a + c.caught, 0);
@@ -123,6 +127,10 @@ test('the chart headers match the data', async ({ page }) => {
 });
 
 test('opening a project from the home page sets up its media, with no errors', async ({ page }) => {
+  // The real player never loads in tests; a blank page stands in for it.
+  await page.route(/youtube-nocookie\.com/, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '' }),
+  );
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -141,4 +149,12 @@ test('opening a project from the home page sets up its media, with no errors', a
     .click();
   await expect(page.locator('[data-hero] iframe')).toHaveCount(1);
   expect(errors).toEqual([]);
+});
+
+test('videos show the panel colour while they load', async ({ page }) => {
+  const panel = 'rgb(17, 22, 29)';
+  await page.goto('/work/aztec-list/');
+  await expect(page.locator('[data-hero] video')).toHaveCSS('background-color', panel);
+  await page.goto('/work/pourtocol/');
+  await expect(page.locator('[data-embed]')).toHaveCSS('background-color', panel);
 });

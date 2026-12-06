@@ -21,8 +21,7 @@ const posterImage = await getImage({
 });
 ---
 
-<figure data-clip-box class:list={['not-prose', className ?? 'my-6']}>
-  <span class="sr-only">Video: {alt}</span>
+<figure data-clip-box class:list={[className ?? 'my-6']}>
   <div class="relative">
     <video
       data-clip
@@ -35,7 +34,7 @@ const posterImage = await getImage({
       loop
       playsinline
       preload="none"
-      class="block h-auto w-full rounded-lg border border-rule bg-wash"
+      class="block h-auto w-full rounded-lg border border-rule bg-panel"
     ></video>
     <button
       type="button"
@@ -62,6 +61,7 @@ const posterImage = await getImage({
         <rect x="14" y="5" width="4" height="14" rx="1"></rect>
       </svg>
       <span data-label>Play</span>
+      <span class="sr-only">{` video: ${alt}`}</span>
     </button>
   </div>
   {caption && <figcaption class="mt-2 text-[14px] text-muted-foreground">{caption}</figcaption>}

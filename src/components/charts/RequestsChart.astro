@@ -25,11 +25,11 @@ const errorText = errors === 0 ? 'zero errors' : `${fmt(errors)} errors`;
 const summary = `Requests per day to the license server from ${first} to ${last}: between ${fmt(low.requests)} and ${fmt(peak.requests)} a day, with ${errorText}.`;
 ---
 
-<figure data-chart class="not-prose rounded-lg border border-rule p-4 sm:p-6">
+<figure data-chart class="rounded-lg border border-rule p-4 sm:p-6">
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <p class="text-[15px] font-semibold">Requests per day</p>
     <p class="text-[13px] text-muted-foreground">
-      <span class="tabular">{fmt(charted)}</span> over {days.length} days, {errorText}
+      <span class="tabular">{fmt(charted)}</span> over {days.length} full days, {errorText}
     </p>
   </div>
   <div role="img" aria-label={summary} class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">

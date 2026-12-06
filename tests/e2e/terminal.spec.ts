@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { slugs } from './pages';
 import { profile } from '../../src/data/profile';
-
-const slugs = ['rivals-toolkit', 'struc-ai', 'licensing-platform', 'aztec-list', 'pourtocol'];
 
 test.describe('the terminal theme', () => {
   test.use({ colorScheme: 'light' });
@@ -89,6 +88,9 @@ test.describe('home page', () => {
       await expect(row).toContainText(`${profile.otherProjects[i].dir}/`);
       await expect(row).toContainText(profile.otherProjects[i].stack.join(' · '));
     }
+    // A link to a teammate's repository says so.
+    await expect(rows.filter({ hasText: 'transaction-classifier/' })).toContainText('team repo');
+    await expect(rows.filter({ hasText: 'team repo' })).toHaveCount(1);
   });
 
   test('shows experience as a git log, newest first, with stable short hashes', async ({

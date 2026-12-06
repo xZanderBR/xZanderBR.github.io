@@ -1,5 +1,6 @@
 // Build-time GitHub data. Every function returns null instead of throwing, so a
 // GitHub outage or rate limit never fails the build; pages fall back to static values.
+import { formatCountFloor } from './format';
 
 const API = 'https://api.github.com';
 const TIMEOUT_MS = 5000;
@@ -21,9 +22,12 @@ function nextLink(link: string | null): string | null {
   return link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
 }
 
+// In GitHub Actions the warning also shows on the run's summary page, so a deploy with
+// fallback numbers doesn't go unnoticed.
 function warn(what: string, err: unknown) {
   const reason = err instanceof Error ? err.message : String(err);
-  console.warn(`[github] ${what} unavailable, using the fallback: ${reason}`);
+  const message = `[github] ${what} unavailable, using the fallback: ${reason}`;
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message);
 }
 
 async function getJson(url: string, fetchImpl: Fetch, signal: AbortSignal) {
@@ -90,6 +94,16 @@ export const cachedReleaseDownloads = (repo: string) =>
   once(`downloads:${repo}`, () => getReleaseDownloads(repo));
 export const cachedRepoPushedAt = (repo: string) =>
   once(`pushed:${repo}`, () => getRepoPushedAt(repo));
+
+// A project's live download count as shown on the site ("27,000+"), or undefined when it has
+// none or GitHub can't be reached; callers then show the frontmatter value.
+export async function liveDownloads(project: {
+  liveDownloads?: { repo: string };
+}): Promise<string | undefined> {
+  if (!project.liveDownloads) return undefined;
+  const count = await cachedReleaseDownloads(project.liveDownloads.repo);
+  return count === null ? undefined : formatCountFloor(count);
+}
 
 // "https://github.com/owner/name" -> "owner/name"
 export function repoFromUrl(href: string): string | null {

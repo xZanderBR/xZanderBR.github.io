@@ -16,7 +16,7 @@
     <button
       type="button"
       data-lightbox-close
-      class="text-[11px] text-muted-foreground hover:text-ink"
+      class="-my-1 inline-flex min-h-6 items-center px-1.5 text-[11px] text-muted-foreground hover:text-ink"
     >
       close [esc]
     </button>
@@ -31,6 +31,21 @@
 
 <script>
   let opener: HTMLAnchorElement | null = null;
+
+  // A new image for each screenshot, at the screenshot's own shape (the CSS fits it to the
+  // window from --w and --h, so its size doesn't wait on the file). Reusing one image would
+  // keep showing the last screenshot until the next file arrived.
+  function screenshot(src: string, thumb: HTMLImageElement) {
+    const width = thumb.getAttribute('width')!;
+    const height = thumb.getAttribute('height')!;
+    const img = new Image(Number(width), Number(height));
+    img.dataset.lightboxImg = '';
+    img.alt = thumb.alt;
+    img.style.setProperty('--w', width);
+    img.style.setProperty('--h', height);
+    img.src = src;
+    return img;
+  }
 
   function setUpLightbox() {
     const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
@@ -55,13 +70,17 @@
       return;
     event.preventDefault();
     setUpLightbox();
+    // Show the copy already on the page at once, then the full-size file once it's decoded.
+    // If another screenshot opens first, this one is no longer in the dialog and the swap
+    // does nothing.
     const thumb = link.querySelector('img')!;
-    const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
-    // Reserve the shape before the full-size file arrives.
-    img.width = Number(thumb.getAttribute('width'));
-    img.height = Number(thumb.getAttribute('height'));
-    img.alt = thumb.alt;
-    img.src = link.href;
+    const shown = screenshot(thumb.currentSrc || link.href, thumb);
+    dialog.querySelector('[data-lightbox-img]')!.replaceWith(shown);
+    const fullSize = screenshot(link.href, thumb);
+    fullSize.decode().then(
+      () => shown.replaceWith(fullSize),
+      () => {},
+    );
     dialog.querySelector('#lightbox-name')!.textContent = link.dataset.name ?? '';
     const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]')!;
     caption.textContent = link.dataset.caption ?? '';

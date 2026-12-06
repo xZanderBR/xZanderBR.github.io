@@ -10,11 +10,10 @@ import CatchChart from '@/components/charts/CatchChart.astro';
 import { sourceName } from '@/lib/images';
 
 export interface Props {
-  id: string;
   hero: NonNullable<CollectionEntry<'projects'>['data']['hero']>;
 }
 
-const { id, hero } = Astro.props;
+const { hero } = Astro.props;
 const sizes = '(min-width: 1120px) 1054px, calc(100vw - 3rem)';
 const chromeTitle =
   hero.kind === 'image'
@@ -31,7 +30,6 @@ const chromeTitle =
 <div
   data-hero
   class="hero-frame mt-8 overflow-hidden rounded-lg border border-rule bg-panel lg:mt-12"
-  transition:name={`visual-${id}`}
 >
   <div
     data-chrome
@@ -50,7 +48,14 @@ const chromeTitle =
   )}
   {hero.kind === 'clip' && <Clip src={hero.src} poster={hero.poster} alt={hero.alt} class="m-0" />}
   {hero.kind === 'youtube' && (
-    <VideoEmbed id={hero.id} poster={hero.poster} title={hero.title} priority class="m-0" />
+    <VideoEmbed
+      id={hero.id}
+      poster={hero.poster}
+      title={hero.title}
+      sizes={sizes}
+      priority
+      class="m-0"
+    />
   )}
   {hero.kind === 'chart' && hero.chart === 'licensing-requests' && <RequestsChart />}
   {hero.kind === 'chart' && hero.chart === 'strucai-catches' && <CatchChart />}

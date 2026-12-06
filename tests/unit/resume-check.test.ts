@@ -21,3 +21,9 @@ test('applies the private copy rules it is given', () => {
     'matches a private copy rule: SecretWord',
   ]);
 });
+
+// The site bans dashes in its own copy; a PDF resume's date ranges use en dashes.
+test('en dashes in date ranges are fine in the resume', () => {
+  const EN = String.fromCharCode(0x2013);
+  expect(resumeProblems({ pages: 1, text: `Sep 2025 ${EN} May 2026` })).toEqual([]);
+});

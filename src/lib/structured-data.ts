@@ -23,3 +23,20 @@ export function homeJsonLd(profile: Profile, siteUrl: string) {
   };
   return { '@context': 'https://schema.org', '@graph': [person, website] };
 }
+
+// schema.org data for a case study: a work by the person described on the home page.
+export function projectJsonLd(
+  project: { title: string; description: string; stack: string[] },
+  url: string,
+  siteUrl: string,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    description: project.description,
+    url,
+    keywords: project.stack.join(', '),
+    author: { '@id': `${siteUrl}#person` },
+  };
+}

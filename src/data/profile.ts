@@ -8,6 +8,8 @@ export type OtherProject = {
   summary: string;
   stack: string[];
   href: string;
+  // The link goes to a teammate's repository rather than one of mine.
+  teamRepo?: boolean;
 };
 export type Profile = {
   name: string;
@@ -40,7 +42,6 @@ export const profile: Profile = {
   shipped: ['Aztec List', 'Pourtocol', 'Rivals Toolkit'],
   hero: 'From bytes to browsers: Rust desktop tools, full-stack apps and practical AI.',
   context: 'Software engineer at Envision Engineering. SDSU computer science, 2026. San Diego.',
-  // Zander: add your contact address here.
   email: 'xzanderbr@gmail.com',
   socials: [
     { label: 'GitHub', href: 'https://github.com/xZanderBR' },
@@ -52,13 +53,13 @@ export const profile: Profile = {
     {
       title: 'Founder & Software Engineer',
       org: 'Independent software business',
-      dates: 'Jul 2026 – now',
+      dates: 'Jul 2026 to present',
       summary: 'Builds and runs commercial Windows software with 2,500+ paying customers.',
     },
     {
       title: 'Software Engineer',
       org: 'Envision Engineering',
-      dates: 'Jun 2026 – now',
+      dates: 'Jun 2026 to present',
       summary: "Building Struc-AI with the firm's licensed engineers.",
     },
     {
@@ -92,6 +93,7 @@ export const profile: Profile = {
       summary: 'Owned the neural network model on a 5-person ML project',
       stack: ['Python', 'scikit-learn'],
       href: 'https://github.com/darielgu/financial-classification',
+      teamRepo: true,
     },
   ],
 };

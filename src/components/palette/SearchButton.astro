@@ -4,6 +4,7 @@
 <button
   type="button"
   data-palette-trigger
+  aria-haspopup="dialog"
   aria-keyshortcuts="Control+K Meta+K /"
   class="inline-flex h-8 items-center gap-2 rounded-md border border-rule bg-panel px-2.5 text-[12px] text-muted-foreground hover:border-cyan hover:text-ink"
 >
@@ -19,43 +20,63 @@
 </button>
 
 <script>
-  // Shortcuts and the button work as soon as the page loads; React and the palette
-  // itself are fetched the first time someone opens it.
-  import { isMacLike, isPaletteShortcut, isSlashShortcut } from '@/lib/platform';
+  // The button and shortcuts work as soon as this script runs; React and the palette itself
+  // are fetched the first time someone opens it (or points at the button).
+  import { isPaletteShortcut, isSlashShortcut } from '@/lib/platform';
   import type { PaletteData } from './types';
 
-  type Api = { open(): void; toggle(): void };
+  type Api = { open(): void; close(): void; toggle(): void };
   let api: Promise<Api> | undefined;
 
   function load(): Promise<Api> {
-    api ??= import('./mount').then(({ mountPalette }) => {
-      const data = JSON.parse(
-        document.getElementById('palette-data')?.textContent ?? '{}',
-      ) as PaletteData;
-      return mountPalette(data, document.getElementById('palette-root')!);
-    });
+    api ??= import('./mount')
+      .then(({ mountPalette }) => {
+        const data = JSON.parse(
+          document.getElementById('palette-data')?.textContent ?? '{}',
+        ) as PaletteData;
+        return mountPalette(data, document.getElementById('palette-root')!);
+      })
+      .catch((err: unknown) => {
+        // Forget the failure, so the next try fetches it again.
+        api = undefined;
+        throw err;
+      });
     return api;
   }
 
-  const mac = isMacLike(navigator.userAgent);
+  function run(action: (a: Api) => void) {
+    load().then(action, () => {});
+  }
+
+  const isTrigger = (target: EventTarget | null) =>
+    target instanceof Element && !!target.closest('[data-palette-trigger]');
+
   document.addEventListener('keydown', (e) => {
-    if (isPaletteShortcut(e, mac)) {
+    // Held keys repeat; and while the screenshot viewer (a modal dialog) is open, the keys are its.
+    if (e.repeat || document.querySelector('dialog[open]')) return;
+    if (isPaletteShortcut(e)) {
       e.preventDefault();
-      load().then((a) => a.toggle());
+      run((a) => a.toggle());
     } else if (isSlashShortcut(e, e.target)) {
       e.preventDefault();
-      load().then((a) => a.open());
+      run((a) => a.open());
     }
   });
 
-  // Runs on the first load and after every client-side navigation.
-  document.addEventListener('astro:page-load', () => {
-    const trigger = document.querySelector<HTMLElement>('[data-palette-trigger]');
-    trigger?.addEventListener('click', () => load().then((a) => a.open()));
-    // Start fetching on intent, so the first open feels instant.
-    for (const event of ['pointerenter', 'focus', 'touchstart']) {
-      trigger?.addEventListener(event, () => void load(), { once: true, passive: true });
-    }
-    trigger?.setAttribute('data-palette-ready', '');
+  // Listening on the document covers the button on every page, before and after page changes.
+  document.addEventListener('click', (e) => {
+    if (isTrigger(e.target)) run((a) => a.open());
   });
+  // Start fetching on intent, so the first open feels instant.
+  for (const type of ['pointerover', 'focusin', 'touchstart']) {
+    document.addEventListener(type, (e) => isTrigger(e.target) && run(() => {}), { passive: true });
+  }
+
+  // A page change closes the palette.
+  document.addEventListener('astro:before-preparation', () => api && run((a) => a.close()));
+
+  const markReady = () =>
+    document.querySelector('[data-palette-trigger]')?.setAttribute('data-palette-ready', '');
+  markReady();
+  document.addEventListener('astro:after-swap', markReady);
 </script>

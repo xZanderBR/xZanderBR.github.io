@@ -54,6 +54,58 @@ test.describe('the viewer', () => {
     );
   });
 
+  test('shows the right screenshot at its final size while the full-size file loads', async ({
+    page,
+  }) => {
+    await page.goto('/work/aztec-list/');
+    const links = page.locator('[data-main] a[data-lightbox]');
+    const fullSize = await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+    // Hold each full-size file until the test lets it through, as on a slow connection.
+    const held = new Map<string, () => void>();
+    await page.route(
+      (url) => fullSize.includes(url.pathname),
+      async (route) => {
+        await new Promise<void>((go) => held.set(new URL(route.request().url()).pathname, go));
+        await route.continue();
+      },
+    );
+    const dialog = page.getByRole('dialog');
+    const shown = dialog.locator('img');
+    const box = async () => {
+      const b = (await shown.boundingBox())!;
+      return [Math.round(b.width), Math.round(b.height)];
+    };
+
+    // Open one screenshot, then another: each time the window shows that screenshot (the copy
+    // already on the page) at the size it keeps once the full-size file arrives.
+    for (const link of await links.all()) {
+      const href = (await link.getAttribute('href'))!;
+      const thumb = link.locator('img');
+      await thumb.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => thumb.evaluate((i: HTMLImageElement) => i.naturalWidth))
+        .toBeGreaterThan(0);
+      const onPage = await thumb.evaluate((i: HTMLImageElement) => i.currentSrc);
+
+      await link.click();
+      await expect(dialog).toBeVisible();
+      await expect.poll(() => held.has(href)).toBe(true);
+      // Routing turns off the browser cache, so here the copy from the page loads again
+      // rather than showing at once.
+      await expect.poll(() => shown.evaluate((i: HTMLImageElement) => i.currentSrc)).toBe(onPage);
+      const whileLoading = await box();
+
+      held.get(href)!();
+      await expect.poll(() => shown.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(2560);
+      expect(new URL(await shown.evaluate((i: HTMLImageElement) => i.currentSrc)).pathname).toBe(
+        href,
+      );
+      expect(await box()).toEqual(whileLoading);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+  });
+
   test('closes with Esc, the close button or a click outside the image', async ({ page }) => {
     await page.goto('/work/rivals-toolkit/');
     const link = page.locator('[data-main] a[data-lightbox]').first();
@@ -116,7 +168,8 @@ test.describe('the viewer on a phone', () => {
     await page.goto('/work/aztec-list/');
     await page.locator('[data-main] a[data-lightbox]').first().click();
     const img = page.getByRole('dialog').locator('img');
-    await expect(img).toBeVisible();
+    // Measure the full-size file, once it has replaced the copy from the page.
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(2560);
     const box = await img.boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(375);

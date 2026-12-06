@@ -13,7 +13,8 @@ test('the header Resume link loads the PDF with a single request', async ({ page
     .getByRole('link', { name: 'Resume' })
     .click()
     .catch(() => {});
-  await page.waitForTimeout(1500);
+  await expect.poll(() => pdfRequests).toBeGreaterThan(0);
+  await page.waitForLoadState('networkidle');
   expect(pdfRequests).toBe(1);
 });
 
@@ -83,11 +84,12 @@ test('robots.txt allows crawling and points to the sitemap', async ({ request })
   expect(body).toContain('Sitemap: https://xzanderbr.github.io/sitemap-index.xml');
 });
 
-test('the home page carries Person structured data, and case studies do not', async ({ page }) => {
+test('only the home page describes the Person; case studies point to it', async ({ page }) => {
   await page.goto('/');
   const json = await page.locator('script[type="application/ld+json"]').textContent();
   const types = (JSON.parse(json!)['@graph'] as { '@type': string }[]).map((n) => n['@type']);
   expect(types).toEqual(expect.arrayContaining(['Person', 'WebSite']));
   await page.goto('/work/aztec-list/');
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  const work = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(work).not.toContain('"Person"');
 });

@@ -56,8 +56,6 @@ async function shot(page: Page, name: string, clip?: Clip) {
   const query = encodeURIComponent(SEARCH);
   await page.goto(`${SITE}/listings?q=${query}&semantic=true`);
   await shot(page, 'search');
-  // The home page thumbnail: the first row of results, at 16:10.
-  await shot(page, 'thumb', { x: 384, y: 222, width: 640, height: 400 });
 
   await page.goto(SITE);
   await page.getByRole('button', { name: /Ask AI/ }).click();

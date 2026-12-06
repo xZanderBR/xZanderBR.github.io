@@ -12,7 +12,13 @@ import {
 import { paletteStore } from './store';
 import type { PaletteData } from './types';
 
-export default function CommandPalette({ projects, email, resumeHref, links }: PaletteData) {
+export default function CommandPalette({
+  projects,
+  email,
+  resumeHref,
+  links,
+  container,
+}: PaletteData & { container: HTMLElement }) {
   const open = useSyncExternalStore(paletteStore.subscribe, paletteStore.get, paletteStore.get);
   const setOpen = paletteStore.set;
   const [status, setStatus] = useState('');
@@ -45,7 +51,7 @@ export default function CommandPalette({ projects, email, resumeHref, links }: P
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        showCloseButton={false}
+        container={container}
         className="top-1/4 translate-y-0 overflow-hidden p-0"
         onCloseAutoFocus={(e) => {
           // The trigger lives outside React; send focus back to it.
@@ -57,7 +63,7 @@ export default function CommandPalette({ projects, email, resumeHref, links }: P
         <DialogDescription className="sr-only">
           Jump to a project, copy my email, or open my resume.
         </DialogDescription>
-        <Command>
+        <Command label="Search the site">
           <CommandInput placeholder="Search projects and links" />
           <CommandList>
             <CommandEmpty>Nothing matches that.</CommandEmpty>
@@ -70,7 +76,9 @@ export default function CommandPalette({ projects, email, resumeHref, links }: P
                   onSelect={() => go(p.href)}
                 >
                   <span className="flex-1">{p.title}</span>
-                  <span className="text-[13px] text-muted-foreground">{p.hint}</span>
+                  <span className="text-[13px] text-muted-foreground group-data-selected/command-item:text-cyan-ink">
+                    {p.hint}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>
