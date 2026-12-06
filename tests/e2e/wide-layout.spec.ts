@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-const slugs = ['rivals-toolkit', 'struc-ai', 'licensing-platform', 'aztec-list', 'pourtocol'];
+import { slugs } from './pages';
 
 test.describe('sharp screenshots', () => {
   test.use({ viewport: { width: 1280, height: 900 } });

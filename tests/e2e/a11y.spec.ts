@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { caseStudies } from './pages';
 import AxeBuilder from '@axe-core/playwright';
 
 const pages = ['/', '/work/licensing-platform/', '/pages/nope.html'];
@@ -32,13 +33,6 @@ test('the open command palette has no axe violations', async ({ page, browserNam
 
 test.describe('phone width', () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  const caseStudies = [
-    '/work/rivals-toolkit/',
-    '/work/struc-ai/',
-    '/work/licensing-platform/',
-    '/work/aztec-list/',
-    '/work/pourtocol/',
-  ];
   for (const path of ['/', ...caseStudies]) {
     test(`${path} has no axe violations at 375px`, async ({ page }) => {
       await page.goto(path);

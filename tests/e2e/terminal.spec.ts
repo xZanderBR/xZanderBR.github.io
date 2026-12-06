@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { slugs } from './pages';
 import { profile } from '../../src/data/profile';
-
-const slugs = ['rivals-toolkit', 'struc-ai', 'licensing-platform', 'aztec-list', 'pourtocol'];
 
 test.describe('the terminal theme', () => {
   test.use({ colorScheme: 'light' });

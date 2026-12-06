@@ -1,14 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { pages as sitePages } from './pages';
 
-const pages = [
-  '/',
-  '/work/rivals-toolkit/',
-  '/work/struc-ai/',
-  '/work/licensing-platform/',
-  '/work/aztec-list/',
-  '/work/pourtocol/',
-  '/pages/nope.html',
-];
+const pages = [...sitePages, '/pages/nope.html'];
 
 // A classic, space-taking scrollbar like Windows and Linux show. In the
 // chromium-scrollbars project (no --hide-scrollbars) it takes 15px of the width.

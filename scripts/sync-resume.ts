@@ -19,11 +19,14 @@ const pdf = await getDocumentProxy(new Uint8Array(readFileSync(source)));
 const { totalPages, text } = await extractText(pdf, { mergePages: true });
 // Private copy rules: the local list plus the COPY_RULES secret, same as the copy check.
 const TERMS_FILE = 'docs/superpowers/forbidden-terms.txt';
-const rules = loadRules([
+const { rules, invalid } = loadRules([
   existsSync(TERMS_FILE) ? readFileSync(TERMS_FILE, 'utf8') : null,
   process.env.COPY_RULES,
 ]);
-const problems = resumeProblems({ pages: totalPages, text }, rules);
+const problems = [
+  ...invalid.map((name) => `${name} is not a valid regular expression`),
+  ...resumeProblems({ pages: totalPages, text }, rules),
+];
 if (problems.length) {
   console.error(`Not copying ${source}:`);
   for (const p of problems) console.error(`  - ${p}`);

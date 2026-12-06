@@ -13,7 +13,8 @@ test('the header Resume link loads the PDF with a single request', async ({ page
     .getByRole('link', { name: 'Resume' })
     .click()
     .catch(() => {});
-  await page.waitForTimeout(1500);
+  await expect.poll(() => pdfRequests).toBeGreaterThan(0);
+  await page.waitForLoadState('networkidle');
   expect(pdfRequests).toBe(1);
 });
 

@@ -179,3 +179,29 @@ test('still opens after moving from the home page to a project', async ({ page }
   await search.click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('the links that leave the site go to the right places', async ({ page }) => {
+  // Outside pages are stubbed, so the test never loads them.
+  await page.route(/^https:\/\/(github\.com|www\.linkedin\.com)\//, (r) =>
+    r.fulfill({ contentType: 'text/html', body: '' }),
+  );
+  const cases: [string, RegExp][] = [
+    ['GitHub', /^https:\/\/github\.com\/xZanderBR$/],
+    ['LinkedIn', /^https:\/\/www\.linkedin\.com\/in\/xzanderbr$/],
+    ['Source', /^https:\/\/github\.com\/xZanderBR\/xZanderBR\.github\.io$/],
+  ];
+  for (const [name, url] of cases) {
+    await ready(page);
+    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('option', { name, exact: true }).click();
+    await expect(page).toHaveURL(url);
+  }
+  await ready(page);
+  await page.getByRole('button', { name: 'Search' }).click();
+  const pdf = page.waitForRequest((r) => new URL(r.url()).pathname === profile.resumeHref);
+  await page
+    .getByRole('option', { name: 'Resume (PDF)' })
+    .click()
+    .catch(() => {});
+  await pdf;
+});
